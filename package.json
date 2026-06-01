@@ -1,0 +1,10 @@
+{
+  "name": "igbo-translator-api",
+  "version": "1.0.0",
+  "description": "Igbo-English Speech Translator — Vercel Serverless API",
+  "dependencies": {
+    "@google-cloud/speech":        "^6.0.0",
+    "@google-cloud/text-to-speech": "^5.0.0",
+    "@google-cloud/translate":     "^8.0.0"
+  }
+}
