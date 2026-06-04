@@ -5,16 +5,21 @@ const { Translate } = require("@google-cloud/translate").v2;
 const textToSpeech  = require("@google-cloud/text-to-speech");
 const speech        = require("@google-cloud/speech");
 
-// Load Google credentials from env var
-function loadCredentials() {
-  if (process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON) {
-    const creds = JSON.parse(process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON);
-    process.env.GOOGLE_APPLICATION_CREDENTIALS = JSON.stringify(creds);
-    return creds;
-  }
-  throw new Error("GOOGLE_APPLICATION_CREDENTIALS_JSON not set");
-}
-
+function getClients() {
+  const raw = process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON;
+  if (!raw) throw new Error("Credentials env var not set");
+  
+  // Fix escaped newlines in private key that Vercel sometimes adds
+  const fixed = raw.replace(/\\\\n/g, "\\n");
+  const creds = JSON.parse(fixed);
+  
+  const opts = { credentials: creds };
+  return {
+    translate: new Translate(opts),
+    tts:       new textToSpeech.TextToSpeechClient(opts),
+    stt:       new speech.SpeechClient(opts),
+  };
+  
 function getClients() {
   const creds = loadCredentials();
   const clientOptions = { credentials: creds };
